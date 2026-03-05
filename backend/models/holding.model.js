@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 
 const holdingSchema = new mongoose.Schema({
-    fund:{
+    fund: {
         type: mongoose.Schema.Types.ObjectId,
-        Ref: 'Fund',
+        ref: 'Fund',
         required: true
     },
     stockName: { type: String, required: true },
-    weight:{
+    weight: {
         type: Number,
     },
     sector: String

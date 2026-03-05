@@ -1,34 +1,31 @@
 const Holding = require("../models/holding.model");
+const { extractHoldingsWithGenAI } = require("./aiExtractor.service");
 
 const extractAndStoreHoldings = async (fundId, pdfText) => {
   try {
-
+    // Clear existing holdings for this fund
     await Holding.deleteMany({ fund: fundId });
 
-    // Regex to match: StockName 5.67%
-    const regex = /([A-Za-z &.-]+)\s+(\d+\.\d+)%/g;
+    console.log(`🤖 Using AI (Gemini) to extract holdings for fund: ${fundId}`);
 
-    let match;
+    // Use AI Extractor instead of regex
+    const holdings = await extractHoldingsWithGenAI(pdfText);
 
-   while ((match = regex.exec(pdfText)) !== null) {
+    if (holdings && holdings.length > 0) {
+      const bulkData = holdings.map(h => ({
+        fund: fundId,
+        stockName: h.stockName,
+        weight: h.weight
+      }));
 
-  const stockName = match[1] ? match[1].trim() : "";
-  const weight = match[2] ? parseFloat(match[2]) : null;
-
-  // Skip invalid matches
-  if (!stockName || !weight) continue;
-
-  await Holding.create({
-    fund: fundId,
-    stockName,
-    weight
-  });
-}
-
-    console.log("Holdings updated for fund:", fundId);
+      await Holding.insertMany(bulkData);
+      console.log(`✅ AI Successfully saved ${bulkData.length} holdings`);
+    } else {
+      console.log(`❌ AI: No valid holdings found for fund: ${fundId}`);
+    }
 
   } catch (error) {
-    console.error("Holding Extraction Error:", error);
+    console.error("AI Extraction Error:", error);
   }
 };
 

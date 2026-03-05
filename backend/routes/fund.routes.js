@@ -5,8 +5,9 @@ const {
     createFund,
     getAllFunds,
     getFundsByCategory,
-    getFundHoldings
-}= require("../controllers/fund.controller");
+    getFundHoldings,
+    getFundById
+} = require("../controllers/fund.controller");
 
 // Create a new Fund
 router.post("/", createFund);
@@ -14,8 +15,11 @@ router.post("/", createFund);
 // Get all Funds
 router.get("/", getAllFunds);
 
-// Get Funds by Category
-router.get("/:category", getFundsByCategory);
+// Get Funds by Category (using specific /category/ prefix)
+router.get("/category/:category", getFundsByCategory);
+
+// Get a single Fund by ID
+router.get("/:id", getFundById);
 
 // Get Holdings by Fund ID
 router.get("/:id/holdings", getFundHoldings);

@@ -4,8 +4,12 @@ const router = express.Router();
 const {
     createAMC,
     getAllAMCs,
-    getAMCById
-}= require("../controllers/amc.controller");
+    getAMCById,
+    triggerFactsheetUpdate
+} = require("../controllers/amc.controller");
+
+// Trigger manual factsheet update
+router.post("/update-factsheet", triggerFactsheetUpdate);
 
 // Create a new AMC
 router.post("/", createAMC);
